@@ -10,7 +10,7 @@ from collections.abc import Sequence
 from email.message import Message
 from email.parser import BytesHeaderParser
 from email.policy import compat32
-from typing import TextIO
+from typing import NoReturn, Protocol, TextIO
 
 from ._audit import audit
 from ._choose import actions
@@ -63,9 +63,34 @@ def _diagnose(reason: str) -> None:
         _discard_at_shutdown(stderr)
 
 
+class _Writable(Protocol):
+    def write(self, text: str, /) -> object: ...
+
+
+class _Parser(argparse.ArgumentParser):
+    def print_help(self, file: _Writable | None = None) -> None:
+        if file is not None:
+            super().print_help(file)
+            return
+        stream = sys.stdout
+        try:
+            if stream is None:
+                raise OSError("no output stream")
+            stream.write(self.format_help())
+            stream.flush()
+        except (OSError, ValueError):
+            _discard_at_shutdown(stream)
+            _diagnose("cannot write help")
+            self.exit(2)
+
+    def error(self, message: str) -> NoReturn:
+        _diagnose("invalid command-line arguments; see --help")
+        self.exit(2)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the command line; return 0 when the audit is clean, 1 when not, 2 on an I/O failure."""
-    parser = argparse.ArgumentParser(
+    parser = _Parser(
         prog="listunsub",
         description="Show the List-Unsubscribe options of an email message as JSON.",
     )

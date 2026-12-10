@@ -71,3 +71,72 @@ def test_stdout_filesystem_full(tmp_path: Path) -> None:
         )
     assert result.returncode == 2
     assert result.stderr.splitlines() == [DIAGNOSTIC]
+
+
+@pytest.mark.parametrize("unbuffered", [False, True])
+@pytest.mark.parametrize("target_kind", ["closed pipe", "full device"])
+def test_help_on_unavailable_output(unbuffered: bool, target_kind: str) -> None:
+    if target_kind == "closed pipe":
+        read_fd, write_fd = os.pipe()
+        os.close(read_fd)
+    else:
+        if not Path("/dev/full").exists():
+            pytest.skip("requires /dev/full")
+        write_fd = os.open("/dev/full", os.O_WRONLY)
+    flags = ["-u"] if unbuffered else []
+    with os.fdopen(write_fd, "wb") as target:
+        result = subprocess.run(
+            [sys.executable, *flags, "-m", "listunsub", "--help"],
+            stdout=target,
+            stderr=subprocess.PIPE,
+            env=_environment(),
+            check=False,
+            timeout=10,
+        )
+    assert result.returncode == 2
+    assert result.stderr.splitlines() == [b"listunsub: cannot write help"]
+
+
+@pytest.mark.parametrize(
+    ("stream", "arg", "error"),
+    [
+        ("stdout", "--help", b"listunsub: cannot write help"),
+        ("stderr", "--invalid-option", b""),
+    ],
+)
+def test_missing_stream_does_not_redirect(stream: str, arg: str, error: bytes) -> None:
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; from listunsub._cli import main; "
+            f"sys.{stream} = None; raise SystemExit(main([sys.argv[1]]))",
+            arg,
+        ],
+        capture_output=True,
+        env=_environment(),
+        check=False,
+        timeout=10,
+    )
+    assert result.returncode == 2
+    assert result.stdout == b""
+    assert result.stderr.splitlines() == ([error] if error else [])
+
+
+def test_help_and_usage_keep_streams_separate() -> None:
+    for arg, status in (("--help", 0), ("--unexpected-argument", 2)):
+        result = subprocess.run(
+            [sys.executable, "-m", "listunsub", arg],
+            capture_output=True,
+            env=_environment(),
+            check=False,
+            timeout=10,
+        )
+        assert result.returncode == status
+        if status == 0:
+            assert b"usage:" in result.stdout and result.stderr == b""
+        else:
+            assert result.stdout == b""
+            assert result.stderr.splitlines() == [
+                b"listunsub: invalid command-line arguments; see --help"
+            ]
