@@ -18,6 +18,10 @@ def signed_headers(signature: str) -> tuple[str, ...]:
 
     Raises ``ListUnsubscribeError`` when the tag list is malformed, repeats a tag (which
     makes the whole list invalid), or has no ``h=`` tag.
+
+
+    >>> signed_headers('h=From:Subject')
+    ('from', 'subject')
     """
     tags: dict[str, str] = {}
     # Unfold, then treat tabs as spaces: FWS may surround tags, names and colons.
@@ -28,12 +32,12 @@ def signed_headers(signature: str) -> tuple[str, ...]:
         name, equals, value = spec.partition("=")
         name = name.strip(" ")
         if not equals or _TAG_NAME.fullmatch(name) is None:
-            raise ListUnsubscribeError(f"malformed DKIM tag {spec.strip(' ')!r}")
+            raise ListUnsubscribeError("malformed DKIM tag")
         if name in tags:
-            raise ListUnsubscribeError(f"DKIM tag {name!r} appears twice")
+            raise ListUnsubscribeError("DKIM tag appears twice")
         value = value.strip(" ")
         if _VALUE.fullmatch(value) is None:
-            raise ListUnsubscribeError(f"DKIM tag {name!r} has a character outside VALCHAR")
+            raise ListUnsubscribeError("DKIM tag has a character outside VALCHAR")
         tags[name] = value
     if "h" not in tags:
         raise ListUnsubscribeError("the DKIM signature has no h= tag")
@@ -49,6 +53,10 @@ def dkim_covers(signature: str, fields: tuple[str, ...] = ONE_CLICK_FIELDS) -> b
     RFC 8058 section 4 requires List-Unsubscribe and List-Unsubscribe-Post (the default)
     in ``h=``. Names compare case-insensitively; a malformed signature covers nothing.
     This reads the tag only, it does not verify the signature.
+
+
+    >>> dkim_covers('h=from:list-unsubscribe:list-unsubscribe-post')
+    True
     """
     try:
         signed = set(signed_headers(signature))

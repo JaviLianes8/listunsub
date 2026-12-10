@@ -8,6 +8,10 @@ class ListUnsubscribeError(ValueError):
 
     ``reason`` is the bare explanation and ``offset`` the index in the checked text where
     the problem was found, when there is one.
+
+
+    >>> str(ListUnsubscribeError('invalid field', 3))
+    'invalid field at offset 3'
     """
 
     def __init__(self, reason: str, offset: int | None = None) -> None:

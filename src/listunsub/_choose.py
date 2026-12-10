@@ -19,7 +19,11 @@ Scheme = Literal["https", "http", "mailto"]
 @dataclass(frozen=True)
 class Action:
     """One way to unsubscribe: ``one-click`` (POST, RFC 8058), ``web`` (open the page in a
-    browser) or ``mailto`` (send the message the URI describes)."""
+    browser) or ``mailto`` (send the message the URI describes).
+
+    >>> Action('mailto', 'mailto:x@example.test').kind
+    'mailto'
+    """
 
     kind: Literal["one-click", "web", "mailto"]
     uri: str
@@ -55,6 +59,10 @@ def actions(
     left-most supported first), keeping only those whose scheme is in ``schemes`` and
     that are well formed (a web URI needs a host, a mailto URI a usable recipient). Try
     the next one only if the previous one failed.
+
+
+    >>> actions('<https://example.test/>')[0].kind
+    'web'
     """
     header = (
         parse_header(list_unsubscribe) if isinstance(list_unsubscribe, str) else list_unsubscribe
@@ -84,6 +92,10 @@ def choose(
     dkim_verified: bool = False,
     schemes: Collection[Scheme] = ("https", "http", "mailto"),
 ) -> Action | None:
-    """The best way to unsubscribe (the first of ``actions``), or None if there is none."""
+    """The best way to unsubscribe (the first of ``actions``), or None if there is none.
+
+    >>> choose('<https://example.test/>').uri
+    'https://example.test/'
+    """
     found = actions(list_unsubscribe, post, dkim_verified=dkim_verified, schemes=schemes)
     return found[0] if found else None

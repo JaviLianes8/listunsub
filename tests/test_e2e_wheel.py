@@ -31,7 +31,7 @@ from listunsub import (
 )
 
 assert "site-packages" in listunsub.__file__, listunsub.__file__
-assert importlib.metadata.version("listunsub") == listunsub.__version__
+assert importlib.metadata.version("listunsub") == listunsub.__version__ == "1.0.0"
 assert importlib.resources.files("listunsub").joinpath("py.typed").is_file()
 
 field = "(=?UTF-8?Q?d=C3=A9sabonner?=)\r\n <mailto:u@a.test?subject=x>,\r\n <https://a.test/u>"
@@ -95,16 +95,37 @@ def test_installed_wheel_end_to_end(tmp_path: Path) -> None:
     assert "listunsub = listunsub._cli:main" in text
     listing = _run(sys.executable, "-m", "tarfile", "-l", sdist).stdout.decode()
     assert "IMPROVEMENTS-round" not in listing and ".github" not in listing
-    assert "tests/upstream/MANIFEST.json" in listing
+    assert "/tests/" not in listing and "/scripts/" not in listing
     for number in ("2369", "8058", "6068", "5322", "2047", "6376"):
         assert f"rfc{number}.txt" not in listing, number
-    assert "tests/test_sources_lists.py" in listing and "scripts/fetch_upstream.py" in listing
+    assert "/LICENSE" in listing and "/GUIDE.md" in listing
 
     env_dir = tmp_path / "venv"
     venv.create(env_dir, with_pip=True)
     bindir = env_dir / ("Scripts" if sys.platform == "win32" else "bin")
     python = bindir / "python"
-    installed = _run(python, "-m", "pip", "install", "-q", wheel)
+    old = _run(
+        python,
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--no-cache-dir",
+        "--no-deps",
+        "--index-url",
+        "https://pypi.org/simple",
+        "listunsub==0.2.0",
+    )
+    assert old.returncode == 0, old.stderr
+    checked = _run(
+        python,
+        "-I",
+        "-c",
+        "import listunsub; assert listunsub.__version__ == '0.2.0'; "
+        "assert listunsub.parse('<a:b>') == ['a:b']",
+    )
+    assert checked.returncode == 0, checked.stderr
+    installed = _run(python, "-m", "pip", "install", "--no-index", "--no-deps", wheel)
     assert installed.returncode == 0, installed.stderr
 
     # Run from an empty folder so the source tree cannot shadow the install.

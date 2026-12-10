@@ -32,7 +32,7 @@ def test_a_trailing_semicolon_and_empty_tags_are_fine() -> None:
         ("v=1; a=rsa-sha256", "no h= tag"),
         ("v=1; H=from", "no h= tag"),
         ("h=a; h=b", "appears twice"),
-        ("h=a; junk", "malformed DKIM tag 'junk'"),
+        ("h=a; junk", "malformed DKIM tag"),
         ("h=a; =x", "malformed"),
         ("h=a; 1x=y", "malformed"),
         ("h=a::b", "empty or invalid field name"),

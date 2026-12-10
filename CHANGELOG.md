@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-10
+
+The 0.2 parsing and formatting API is unchanged. Diagnostics now describe the cause without repeating the URI, address, or field text that triggered it. Match exception types rather than message strings. The CLI returns status 2 when it cannot read the input or write the report.
+
+The body keyword and case-insensitive body entries in fields now both normalize line breaks to CRLF before escaping a mailto URI.
+
 ## [0.2.0]
 
 ### Changed

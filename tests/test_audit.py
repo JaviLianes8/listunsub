@@ -48,7 +48,7 @@ def test_an_https_uri_that_cannot_be_posted_to() -> None:
 def test_broken_mailto_uris() -> None:
     assert codes(audit("<https://a.test/u>, <mailto:?subject=x>", POST)) == ["invalid-mailto"]
     problems = audit("<https://a.test/u>, <mailto:nobody>", POST)
-    assert problems == [Problem("invalid-mailto", "not an addr-spec: 'nobody'")]
+    assert problems == [Problem("invalid-mailto", "not an addr-spec")]
 
 
 def test_post_value_problems() -> None:

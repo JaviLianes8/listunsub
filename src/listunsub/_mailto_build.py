@@ -38,9 +38,14 @@ def build_mailto(
     """Build a ``mailto:`` URI for one or more addresses and optional header fields.
 
     Non-ASCII text is written as UTF-8 escapes, spaces as ``%20``. Line breaks in
-    ``body`` become ``%0D%0A`` (bare LF or CR are made CRLF first); a line break in any
+    the body (from the keyword or a field of any case) become ``%0D%0A``
+    (bare LF or CR become CRLF); a line break in any
     other value, a repeated field, a ``to`` field (use ``to``), an invalid field name or
     an unusable address (no ``@``, controls, stray white space) raises ``ListUnsubscribeError``.
+
+
+    >>> build_mailto('x@example.test', subject='bye')
+    'mailto:x@example.test?subject=bye'
     """
     addresses = [to] if isinstance(to, str) else list(to)
     if not addresses:
@@ -49,15 +54,17 @@ def build_mailto(
     if subject is not None:
         items.append(("subject", subject))
     if body is not None:
-        items.append(("body", re.sub(r"\r\n|\r|\n", "\r\n", body)))
+        items.append(("body", body))
     seen: set[str] = set()
     query: list[str] = []
     for name, value in items:
         key = name.lower()
         if _FIELD_NAME.fullmatch(name) is None or key == "to" or key in seen:
-            raise ListUnsubscribeError(f"field {name!r} is invalid, repeated or 'to'")
-        if key != "body" and value.splitlines() not in ([], [value]):
-            raise ListUnsubscribeError(f"line break in the {name!r} field")
+            raise ListUnsubscribeError("field name is invalid, repeated or 'to'")
+        if key == "body":
+            value = re.sub(r"\r\n|\r|\n", "\r\n", value)
+        elif value.splitlines() not in ([], [value]):
+            raise ListUnsubscribeError("line break in a mailto field")
         seen.add(key)
         query.append(f"{quote(name, safe='')}={quote(value, safe=_VALUE_SAFE)}")
     uri = "mailto:" + ",".join(_address(address) for address in addresses)

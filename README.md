@@ -13,7 +13,7 @@ pip install listunsub
 ## Reading the header (mail receivers, clients, tools)
 
 ```python
-from listunsub import choose, one_click_request, parse_header
+from listunsub import ONE_CLICK_POST, choose, one_click_request, parse_header
 
 field = """(Unsubscribe)
  <mailto:list-request@example.com?subject=unsubscribe>,
@@ -24,8 +24,8 @@ print(header.uris)
 print(header.comments)
 # ('Unsubscribe',)
 
-# One-click only when the post value is right and you verified the DKIM signature.
-action = choose(header, "List-Unsubscribe=One-Click", dkim_verified=True)
+# Pass True only if a verified DKIM signature covers both unsubscribe fields.
+action = choose(header, ONE_CLICK_POST, dkim_verified=True)
 print(action)
 # Action(kind='one-click', uri='https://example.com/unsubscribe/opaque123')
 
@@ -37,7 +37,7 @@ print(request.headers, request.body)
 ```
 
 Parsing follows the client rules of RFC 2369 section 2: folding and comments are
-understood, a field that does not start with `<` is ignored, text after a URI ends the
+understood, a field whose first character after comments and folding whitespace is not `<` is ignored, text after a URI ends the
 list unless a comma follows, and white space inside the brackets is dropped. Pass
 `strict=True` to get a `ListUnsubscribeError` (a `ValueError` with `reason` and `offset`)
 instead of silently ignoring anything:
@@ -135,7 +135,8 @@ python -m listunsub < message.eml
 
 It reads a message (or just its header block), prints the URIs, comments, one-click
 status, usable actions and audit problems as JSON, and exits 0 when the audit is clean,
-1 when it is not and 2 when the file cannot be read.
+1 when it finds problems, and 2 if it cannot read the input or write the report or help,
+or if the command-line arguments are invalid.
 
 ## API
 
@@ -175,10 +176,12 @@ rules of those texts; `python scripts/fetch_upstream.py` downloads them into
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/JaviLianes8/listunsub/blob/main/LICENSE).
 
 ## Links
 
 - Website: https://lianes8studio.com
 - GitHub: https://github.com/JaviLianes8
 - LinkedIn: https://www.linkedin.com/in/jlianes/
+
+For strict parsing and diagnostics, see the [guide](https://github.com/JaviLianes8/listunsub/blob/main/GUIDE.md). See the [changelog](https://github.com/JaviLianes8/listunsub/blob/main/CHANGELOG.md) for compatibility notes.

@@ -14,6 +14,10 @@ class ListUnsubscribe:
 
     ``comments`` holds the text of every comment met while reading, with encoded words
     decoded. ``ignored`` is True when text the RFC says to ignore was skipped.
+
+
+    >>> ListUnsubscribe(('mailto:x@example.test',)).mailto
+    ('mailto:x@example.test',)
     """
 
     uris: tuple[str, ...]
@@ -44,6 +48,10 @@ def parse_header(value: str, *, strict: bool = False) -> ListUnsubscribe:
     comma follows, a sub-item that is not a bracketed URI ends the list, and white space
     inside the brackets is removed. With ``strict=True`` each of those cases, an empty or
     invalid URI and an unclosed comment raise ``ListUnsubscribeError`` instead.
+
+
+    >>> parse_header('(list) <mailto:x@example.test>').comments
+    ('list',)
     """
     scan = Scanner(value, strict=strict)
     comments = scan.skip_cfws()
@@ -85,5 +93,9 @@ def parse(value: str, *, strict: bool = False) -> list[str]:
     """Return the URIs of a List-Unsubscribe field body, in order of preference.
 
     A shortcut for ``list(parse_header(value, strict=strict).uris)``.
+
+
+    >>> parse('<mailto:x@example.test>')
+    ['mailto:x@example.test']
     """
     return list(parse_header(value, strict=strict).uris)

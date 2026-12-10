@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "listunsub"
-version = "0.2.0"
+version = "1.0.0"
 description = "Parse, build and check the email List-Unsubscribe headers: RFC 2369, RFC 8058 one-click, RFC 6068 mailto, typed and zero-dependency"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Javier Lianes", email = "javier@lianes8studio.com" }]
 keywords = ["email", "list-unsubscribe", "one-click", "unsubscribe", "rfc2369", "rfc8058", "rfc6068", "mailto", "bulk-sender", "header"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
@@ -38,7 +38,7 @@ listunsub = "listunsub._cli:main"
 
 [project.urls]
 Homepage = "https://lianes8studio.com"
-Repository = "https://github.com/JaviLianes8/listunsub"
+Source = "https://github.com/JaviLianes8/listunsub"
 Issues = "https://github.com/JaviLianes8/listunsub/issues"
 Changelog = "https://github.com/JaviLianes8/listunsub/blob/main/CHANGELOG.md"
 LinkedIn = "https://www.linkedin.com/in/jlianes/"
@@ -48,8 +48,7 @@ Funding = "https://buymeacoffee.com/jlianesglrs"
 packages = ["src/listunsub"]
 
 [tool.hatch.build.targets.sdist]
-# Third-party reference files are fetched locally and never shipped; only their manifest is.
-exclude = [".github", "IMPROVEMENTS-round*.md", "tests/upstream/*.txt"]
+include = ["/src/listunsub", "/LICENSE", "/README.md", "/GUIDE.md", "/CHANGELOG.md", "/pyproject.toml"]
 
 [tool.ruff]
 line-length = 100

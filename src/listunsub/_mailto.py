@@ -24,7 +24,7 @@ def _decode(text: str, strict: bool) -> str:
     try:
         return unquote(text, errors="strict")
     except UnicodeDecodeError:
-        raise ListUnsubscribeError(f"escapes are not UTF-8: {text!r}") from None
+        raise ListUnsubscribeError("escapes are not UTF-8") from None
 
 
 @dataclass(frozen=True)
@@ -33,6 +33,10 @@ class Mailto:
 
     Field names are lower-cased (they are case-insensitive); ``to`` holds the addresses of
     the path followed by those of any ``to`` field, which is merged into it.
+
+
+    >>> Mailto(('x@example.test',)).to
+    ('x@example.test',)
     """
 
     to: tuple[str, ...]
@@ -72,19 +76,23 @@ def parse_mailto(uri: str, *, strict: bool = False) -> Mailto:
     and empty addresses are skipped. ``strict=True`` also enforces the grammar: allowed
     characters, ``name=value`` fields, UTF-8 escapes and ``local@domain`` addresses; a
     violation raises ``ListUnsubscribeError``, as does a URI of another scheme.
+
+
+    >>> parse_mailto('mailto:x@example.test?subject=bye').subject
+    'bye'
     """
     if scheme_of(uri) != "mailto":
-        raise ListUnsubscribeError(f"not a mailto URI: {uri!r}")
+        raise ListUnsubscribeError("not a mailto URI")
     rest = uri[len("mailto:") :].split("#", 1)[0]
     path, _, query = rest.partition("?")
     if strict and _PATH.fullmatch(path) is None:
-        raise ListUnsubscribeError(f"character not allowed in a mailto URI: {uri!r}")
+        raise ListUnsubscribeError("character not allowed in a mailto URI")
     to = _addresses(path, strict)
     fields: list[tuple[str, str]] = []
     for item in query.split("&") if query else ():
         name, equals, value = item.partition("=")
         if strict and (not equals or not all(_QCHAR.fullmatch(p) for p in (name, value))):
-            raise ListUnsubscribeError(f"malformed field {item!r} in a mailto URI")
+            raise ListUnsubscribeError("malformed field in a mailto URI")
         if not equals:
             continue
         name = _decode(name, strict).lower()
