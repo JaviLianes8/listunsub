@@ -1,5 +1,7 @@
 # listunsub
 
+[![Lianes8 Certified](https://lianes8studio.com/certified/lianes8-certified-badge.svg)](https://lianes8studio.com/certified)
+
 Typed, zero-dependency parser and builder for the email List-Unsubscribe and
 List-Unsubscribe-Post headers: RFC 2369 parsing, RFC 8058 one-click, RFC 6068 `mailto:`
 URIs, and a check against the rules Gmail and Yahoo apply to bulk senders.
