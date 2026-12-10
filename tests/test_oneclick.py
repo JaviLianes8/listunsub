@@ -91,12 +91,12 @@ def test_the_fragment_is_dropped_and_an_empty_path_becomes_slash() -> None:
 @pytest.mark.parametrize(
     ("uri", "reason"),
     [
-        ("http://a.test/u", "one-click needs an https URI: 'http://a.test/u'"),
-        ("mailto:a@b.co", "one-click needs an https URI: 'mailto:a@b.co'"),
+        ("http://a.test/u", "one-click needs an https URI"),
+        ("mailto:a@b.co", "one-click needs an https URI"),
         ("https://user:pw@a.test/u", "must not carry user information"),
         ("https://user@a.test/u", "must not carry user information"),
-        ("https:///u", "one-click URI has no host: 'https:///u'"),
-        ("https:u", "one-click URI has no host: 'https:u'"),
+        ("https:///u", "one-click URI has no host"),
+        ("https:u", "one-click URI has no host"),
         ("https://a.test/u u", "URI holds a character outside RFC 3986"),
     ],
 )

@@ -18,9 +18,9 @@ def uri_problem(uri: str) -> str | None:
     if not uri:
         return "empty URI"
     if not re.match(_SCHEME, uri):
-        return f"URI has no scheme: {uri!r}"
+        return "URI has no scheme"
     if _URI.fullmatch(uri) is None:
-        return f"URI holds a character outside RFC 3986 or a bad escape: {uri!r}"
+        return "URI holds a character outside RFC 3986 or a bad escape"
     return None
 
 
@@ -39,10 +39,18 @@ def scheme_of(uri: str) -> str:
 
 
 def mailto_links(uris: Iterable[str]) -> list[str]:
-    """Return only the ``mailto:`` URIs, preserving order."""
+    """Return only the ``mailto:`` URIs, preserving order.
+
+    >>> mailto_links(['https://example.test/', 'mailto:x@example.test'])
+    ['mailto:x@example.test']
+    """
     return [uri for uri in uris if scheme_of(uri) == "mailto"]
 
 
 def http_links(uris: Iterable[str]) -> list[str]:
-    """Return only the ``http:`` and ``https:`` URIs, preserving order."""
+    """Return only the ``http:`` and ``https:`` URIs, preserving order.
+
+    >>> http_links(['https://example.test/', 'mailto:x@example.test'])
+    ['https://example.test/']
+    """
     return [uri for uri in uris if scheme_of(uri) in ("http", "https")]

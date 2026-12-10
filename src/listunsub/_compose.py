@@ -20,12 +20,12 @@ def address_problem(address: str) -> str | None:
     """
     local, at, domain = address.rpartition("@")
     if not (local and at and domain):
-        return f"not an addr-spec: {address!r}"
+        return "not an addr-spec"
     if _CONTROL.search(address) or "<" in address or ">" in address:
-        return f"control character or angle bracket in address {address!r}"
+        return "control character or angle bracket in address"
     quoted = len(local) > 1 and local.startswith('"') and local.endswith('"')
     if re.search(r"\s", domain) or (re.search(r"\s", local) and not quoted):
-        return f"white space in address {address!r}"
+        return "white space in address"
     return None
 
 
@@ -36,7 +36,7 @@ def ascii_domain(domain: str) -> str:
     try:
         return domain.encode("idna").decode("ascii")
     except UnicodeError:
-        raise ListUnsubscribeError(f"domain has no IDNA form: {domain!r}") from None
+        raise ListUnsubscribeError("domain has no IDNA form") from None
 
 
 def _sendable(address: str) -> str:
@@ -46,7 +46,7 @@ def _sendable(address: str) -> str:
     local, _, domain = address.rpartition("@")
     if not local.isascii():
         # Section 2, rule 5: a non-ASCII local part needs an encoding mail does not have.
-        raise ListUnsubscribeError(f"local part is not ASCII: {address!r}")
+        raise ListUnsubscribeError("local part is not ASCII")
     return f"{local}@{ascii_domain(domain)}"
 
 

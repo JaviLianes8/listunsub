@@ -14,7 +14,11 @@ from ._oneclick import ONE_CLICK_POST, is_one_click, one_click_request
 
 @dataclass(frozen=True)
 class Problem:
-    """A finding of ``audit``: a stable ``code`` and an explanation."""
+    """A finding of ``audit``: a stable ``code`` and an explanation.
+
+    >>> Problem('missing-post', 'No post field').code
+    'missing-post'
+    """
 
     code: str
     message: str
@@ -39,6 +43,10 @@ def audit(
     HTTPS URI or post value is reported. ``dkim_signatures`` are the DKIM-Signature field
     bodies; None skips the DKIM check, an empty sequence means the message has none. An
     empty result means nothing was found.
+
+
+    >>> audit(None)[0].code
+    'missing-list-unsubscribe'
     """
     found: list[Problem] = []
 
@@ -63,7 +71,7 @@ def audit(
         for uri in header.mailto:
             try:
                 if not parse_mailto(uri, strict=True).to:
-                    report("invalid-mailto", f"no recipient in {uri!r}")
+                    report("invalid-mailto", "mailto URI has no recipient")
             except ListUnsubscribeError as error:
                 report("invalid-mailto", str(error))
         for uri in https:

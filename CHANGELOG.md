@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-10
+
+The 0.2 parsing and formatting API is unchanged. Diagnostics now describe the cause without repeating the URI, address, or field text that triggered it. Match exception types rather than message strings.
+
 ## [0.2.0]
 
 ### Changed

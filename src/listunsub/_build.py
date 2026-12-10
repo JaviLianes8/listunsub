@@ -21,6 +21,10 @@ def build(uris: Iterable[str]) -> str:
     Every URI must have a scheme and hold only RFC 3986 characters (so no white space,
     angle brackets, line breaks or raw non-ASCII text); otherwise, or when no URI is
     given, ``ListUnsubscribeError`` is raised. Order is preference, left first.
+
+
+    >>> build(['mailto:x@example.test'])
+    '<mailto:x@example.test>'
     """
     parts = [f"<{check_uri(uri)}>" for uri in uris]
     if not parts:
@@ -35,9 +39,13 @@ def header_line(name: str, value: str, *, width: int = 78) -> str:
     the result. A word too long to fold stays on its own line, but a line over the hard
     998-octet limit (section 2.1.1, counted in UTF-8) raises ``ListUnsubscribeError``,
     as do a bad field name and a value holding a line break or another control character.
+
+
+    >>> header_line('X-List', 'short')
+    'X-List: short'
     """
     if _FIELD_NAME.fullmatch(name) is None:
-        raise ListUnsubscribeError(f"invalid header field name: {name!r}")
+        raise ListUnsubscribeError("invalid header field name")
     for index, char in enumerate(value):
         if (ord(char) < 0x20 and char != "\t") or 0x7F <= ord(char) <= 0x9F or char in _BREAKS:
             raise ListUnsubscribeError("control character in a header value", index)
@@ -63,11 +71,15 @@ def sender_headers(https: str, mailto: str | None = None) -> dict[str, str]:
     to identify list and recipient with a hard-to-forge token. ``mailto`` is an optional
     fallback for clients without web access. Remember the DKIM signature must cover both
     fields (RFC 8058 section 4).
+
+
+    >>> sender_headers('https://example.test/')['List-Unsubscribe-Post']
+    'List-Unsubscribe=One-Click'
     """
     one_click_request(https)
     uris = [https]
     if mailto is not None:
         if not parse_mailto(check_uri(mailto), strict=True).to:
-            raise ListUnsubscribeError(f"the mailto URI names no recipient: {mailto!r}")
+            raise ListUnsubscribeError("the mailto URI names no recipient")
         uris.append(mailto)
     return {"List-Unsubscribe": build(uris), "List-Unsubscribe-Post": ONE_CLICK_POST}

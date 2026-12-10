@@ -58,8 +58,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             with open(args.file, "rb") as handle:
                 raw = handle.read()
-    except OSError as error:
-        print(f"listunsub: {error}", file=sys.stderr)
+    except OSError:
+        print("listunsub: cannot read the message", file=sys.stderr)
         return 2
     result = report(raw, dkim_verified=args.dkim_verified)
     # Write UTF-8 bytes: the console or pipe encoding may not hold every decoded comment.

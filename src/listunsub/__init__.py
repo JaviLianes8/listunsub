@@ -19,7 +19,7 @@ from ._oneclick import (
 )
 from ._uri import http_links, mailto_links
 
-__version__ = "0.2.0"
+__version__ = "1.0.0"
 
 __all__ = [
     "ONE_CLICK_POST",

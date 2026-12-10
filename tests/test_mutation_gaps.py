@@ -85,11 +85,11 @@ def test_blank_addresses_are_dropped() -> None:
 @pytest.mark.parametrize(
     ("address", "reason"),
     [
-        ("<a@b.co", "control character or angle bracket in address '<a@b.co'"),
-        ("a@b.co>", "control character or angle bracket in address 'a@b.co>'"),
-        ('"a b@x.test', "white space in address '\"a b@x.test'"),
-        ('a b"@x.test', "white space in address 'a b\"@x.test'"),
-        ("nobody", "not an addr-spec: 'nobody'"),
+        ("<a@b.co", "control character or angle bracket in address"),
+        ("a@b.co>", "control character or angle bracket in address"),
+        ('"a b@x.test', "white space in address"),
+        ('a b"@x.test', "white space in address"),
+        ("nobody", "not an addr-spec"),
     ],
 )
 def test_unusable_addresses_are_refused_everywhere(address: str, reason: str) -> None:
@@ -103,16 +103,16 @@ def test_unusable_addresses_are_refused_everywhere(address: str, reason: str) ->
     ("call", "reason"),
     [
         (lambda: header_line("X", "a\x00"), "control character in a header value"),
-        (lambda: parse_mailto("mailto:a@b.co?s=%FF", strict=True), "escapes are not UTF-8: '%FF'"),
+        (lambda: parse_mailto("mailto:a@b.co?s=%FF", strict=True), "escapes are not UTF-8"),
         (
             lambda: parse_mailto("mailto:a@b.co?s", strict=True),
-            "malformed field 's' in a mailto URI",
+            "malformed field in a mailto URI",
         ),
         (
             lambda: build_mailto("a@b.co", fields=[("to", "x")]),
-            "field 'to' is invalid, repeated or 'to'",
+            "field name is invalid, repeated or 'to'",
         ),
-        (lambda: build_mailto("a@b.co", subject="a\nb"), "line break in the 'subject' field"),
+        (lambda: build_mailto("a@b.co", subject="a\nb"), "line break in a mailto field"),
         (lambda: signed_headers("h=a::b"), "empty or invalid field name in the DKIM h= tag"),
         (
             lambda: parse_mailto("mailto:a@b.co?subject=a%0Ab").to_message("m@y.t"),
@@ -120,7 +120,7 @@ def test_unusable_addresses_are_refused_everywhere(address: str, reason: str) ->
         ),
         (
             lambda: one_click_request("https://a.test/u", boundary="a b"),
-            "boundary must be 1 to 70 token characters: 'a b'",
+            "boundary must be 1 to 70 token characters",
         ),
     ],
 )
@@ -132,7 +132,7 @@ def test_error_reasons_are_exact(call: Callable[[], object], reason: str) -> Non
 
 def test_audit_messages_are_exact() -> None:
     assert audit("<http://a.test/u>, <mailto:?subject=x>", "List-Unsubscribe=One-Click") == [
-        Problem("invalid-mailto", "no recipient in 'mailto:?subject=x'"),
+        Problem("invalid-mailto", "mailto URI has no recipient"),
         Problem("no-https", "one-click needs an https URI in List-Unsubscribe"),
     ]
 

@@ -182,3 +182,5 @@ MIT. See [LICENSE](LICENSE).
 - Website: https://lianes8studio.com
 - GitHub: https://github.com/JaviLianes8
 - LinkedIn: https://www.linkedin.com/in/jlianes/
+
+For strict parsing and diagnostics, see the [guide](https://github.com/JaviLianes8/listunsub/blob/main/GUIDE.md). See the [changelog](https://github.com/JaviLianes8/listunsub/blob/main/CHANGELOG.md) for compatibility notes.

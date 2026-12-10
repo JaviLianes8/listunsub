@@ -20,7 +20,11 @@ _BOUNDARY = re.compile(r"[0-9A-Za-z'+_.\-]{1,70}")
 
 
 def one_click_post() -> str:
-    """Return the List-Unsubscribe-Post value that enables one-click unsubscribe."""
+    """Return the List-Unsubscribe-Post value that enables one-click unsubscribe.
+
+    >>> one_click_post()
+    'List-Unsubscribe=One-Click'
+    """
     return ONE_CLICK_POST
 
 
@@ -30,6 +34,10 @@ def is_one_click(value: str) -> bool:
     RFC 8058 section 5 allows only the exact key and value; as ABNF strings they match
     without regard to case. White space and folding around the value are ignored, white
     space inside it is not.
+
+
+    >>> is_one_click('List-Unsubscribe=One-Click')
+    True
     """
     return value.strip(" \t\r\n").lower() == ONE_CLICK_POST.lower()
 
@@ -40,6 +48,10 @@ class OneClickRequest:
 
     Send it as is: no cookies, no authorization, no other context (section 3.1), and do
     not follow a redirect.
+
+
+    >>> OneClickRequest('https://example.test/', 'text/plain', b'').method
+    'POST'
     """
 
     url: str
@@ -66,27 +78,31 @@ def one_click_request(
     multipart boundary (a random one is drawn otherwise). The fragment is dropped, since
     it is never sent. Raises ``ListUnsubscribeError`` for a URI that is not HTTPS, has no
     host, or carries user information (that would be authorization context).
+
+
+    >>> one_click_request('https://example.test/', form='urlencoded').body
+    b'List-Unsubscribe=One-Click'
     """
     if scheme_of(check_uri(uri)) != "https":
-        raise ListUnsubscribeError(f"one-click needs an https URI: {uri!r}")
+        raise ListUnsubscribeError("one-click needs an https URI")
     try:
         parts = urlsplit(uri)
         parts.port  # noqa: B018  (reading it validates the port)
-    except ValueError as error:
-        raise ListUnsubscribeError(f"one-click URI has a bad authority: {error}") from None
+    except ValueError:
+        raise ListUnsubscribeError("one-click URI has a bad authority") from None
     if "@" in parts.netloc:
-        raise ListUnsubscribeError(f"one-click URI must not carry user information: {uri!r}")
+        raise ListUnsubscribeError("one-click URI must not carry user information")
     if not parts.hostname:
-        raise ListUnsubscribeError(f"one-click URI has no host: {uri!r}")
+        raise ListUnsubscribeError("one-click URI has no host")
     url = urlunsplit((parts.scheme, parts.netloc, parts.path or "/", parts.query, ""))
     if form == "urlencoded":
         return OneClickRequest(url, "application/x-www-form-urlencoded", ONE_CLICK_POST.encode())
     if form != "multipart":
-        raise ListUnsubscribeError(f"unknown form encoding: {form!r}")
+        raise ListUnsubscribeError("unknown form encoding")
     if boundary is None:
         boundary = "listunsub-" + secrets.token_hex(16)
     elif _BOUNDARY.fullmatch(boundary) is None:
-        raise ListUnsubscribeError(f"boundary must be 1 to 70 token characters: {boundary!r}")
+        raise ListUnsubscribeError("boundary must be 1 to 70 token characters")
     name, value = ONE_CLICK_POST.split("=")
     body = (
         f"--{boundary}\r\n"
