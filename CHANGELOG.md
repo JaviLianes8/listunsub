@@ -8,7 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ## [1.0.0] - 2026-12-10
 
-The 0.2 parsing and formatting API is unchanged. Diagnostics now describe the cause without repeating the URI, address, or field text that triggered it. Match exception types rather than message strings.
+The 0.2 parsing and formatting API is unchanged. Diagnostics now describe the cause without repeating the URI, address, or field text that triggered it. Match exception types rather than message strings. The CLI returns status 2 when it cannot read the input or write the report.
 
 ## [0.2.0]
 

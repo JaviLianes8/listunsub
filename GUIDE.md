@@ -30,4 +30,5 @@ else:
 
 Inspecting the field names listed in a DKIM signature is not signature
 verification. Leave `dkim_verified` false unless a separate verifier has
-validated the signature. An HTTPS link by itself is not a one-click instruction.
+validated a signature covering both unsubscribe fields. This package does not
+authenticate the signature. An HTTPS link by itself is not a one-click instruction.
