@@ -135,7 +135,7 @@ python -m listunsub < message.eml
 
 It reads a message (or just its header block), prints the URIs, comments, one-click
 status, usable actions and audit problems as JSON, and exits 0 when the audit is clean,
-1 when it is not and 2 when the file cannot be read.
+1 when it finds problems, and 2 if the input cannot be read, the report cannot be written, or the command-line arguments are invalid.
 
 ## API
 
